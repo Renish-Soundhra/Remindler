@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Reni's Remindler</title>
+
+<script src="https://kit.fontawesome.com/602ee72603.js" crossorigin="anonymous"></script>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    /* background-image: url('bg.jpg'); */
+    background-color: #ffeaf3;
+    margin: 0;
+    padding: 20px;
+}
+
+.container {
+    background-color: #fbbbea;
+    padding: 20px;
+    border-radius: 5px;
+    box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    max-width: 500px;
+    margin: auto;
+}
+
+h1 {
+    color: transparent;
+    background-image: url('https://media4.giphy.com/media/v1.Y2lkPTc5MGI3NjExMDdjeXdva3k3MWNqajdlODF4a2RpaTZidjd1aXkybnBuaDZiM3NtaiZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/Ic4T5raO3zIC9O1P65/giphy.gif');
+    font-weight: 800;
+    font-size: 36px;
+    -webkit-background-clip: text;
+}
+
+input {
+    padding: 10px;
+    width: 90%;
+    margin-bottom: 10px;
+    border-radius: 50px;
+    border: none;
+    box-shadow: 0 0 5px #b35283;
+}
+
+button {
+    padding: 10px 15px;
+    background-color: #b35283;
+    border: none;
+    color: white;
+    border-radius: 50px;
+    box-shadow: 0 0 5px #b35283;
+    cursor: pointer;
+}
+
+button:hover {
+    background-color: #994770;
+}
+
+ul {
+    list-style-type: none;
+    padding: 0;
+}
+
+li {
+    margin: 8px 0;
+    padding: 10px;
+    border-radius: 50px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: #994770;
+}
+
+li.sent {
+    background-color: #d4edda;
+}
+
+li.unsent {
+    background-color: #fff3cd;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>Reni's Remindler</h1>
+
+    <input type="text" id="eventText" placeholder="Add a new event" />
+    <input type="datetime-local" id="eventDate" />
+    <button id="addBtn">Add Event</button>
+
+    <ul id="eventList">
+        <li>Loading...</li>
+    </ul>
+</div>
+
+<script>
+const eventText = document.getElementById("eventText");
+const eventDate = document.getElementById("eventDate");
+const addBtn = document.getElementById("addBtn");
+const ul = document.getElementById("eventList");
+
+// Request notification permission
+if ("Notification" in window) {
+    Notification.requestPermission();
+}
+
+// Load reminders from backend
+window.addEventListener("load", async () => {
+    const res = await fetch("http://localhost:5000/reminders");
+    const reminders = await res.json();
+    ul.innerHTML = "";
+
+    if (reminders.length === 0) {
+        ul.innerHTML = "<li>No events</li>";
+    }
+
+    reminders.forEach(addEventToUI);
+});
+
+// Add reminder
+addBtn.addEventListener("click", async () => {
+    const text = eventText.value.trim();
+    const dateTime = eventDate.value;
+
+    if (!text || !dateTime) {
+        alert("Please fill all fields!");
+        return;
+    }
+
+    const isoTime = new Date(dateTime).toISOString();
+
+    const res = await fetch("http://localhost:5000/add-reminder", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            email: "renishsoundhra@gmail.com",
+            message: text,
+            sendAt: isoTime
+        })
+    });
+
+    const data = await res.json();
+
+    if (data.success) {
+        addEventToUI(data.reminder);
+        eventText.value = "";
+        eventDate.value = "";
+    } else {
+        alert("Failed to add reminder");
+    }
+});
+
+// Add reminder to UI
+function addEventToUI(reminder) {
+    if (ul.children.length === 1 && ul.children[0].textContent === "No events") {
+        ul.innerHTML = "";
+    }
+
+    const li = document.createElement("li");
+    li.className = reminder.sent ? "sent" : "unsent";
+    li.dataset.time = reminder.sendAt;
+
+    li.innerHTML = `
+        <div>
+            <strong>${reminder.message}</strong><br>
+            <small>${new Date(reminder.sendAt).toLocaleString()}</small>
+        </div>
+        <span>${reminder.sent ? "✅" : "⌛"}</span>
+    `;
+
+    ul.appendChild(li);
+}
+
+// Browser notification check
+setInterval(() => {
+    const now = new Date();
+
+    document.querySelectorAll("li.unsent").forEach(li => {
+        const sendTime = new Date(li.dataset.time);
+
+        if (sendTime <= now) {
+            if (Notification.permission === "granted") {
+                new Notification("Reminder 🔔", {
+                    body: li.querySelector("strong").textContent
+                });
+            }
+
+            li.classList.remove("unsent");
+            li.classList.add("sent");
+            li.querySelector("span").textContent = "✅";
+        }
+    });
+}, 30000);
+</script>
+
+</body>
+</html>
