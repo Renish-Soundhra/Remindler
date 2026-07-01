@@ -1,236 +1,150 @@
-# Reminder App 📧🔔
+# Remindler — UI/UX Case Study 🔔
 
-A full-stack reminder application that allows users to schedule email reminders for future dates and times. The application stores reminders in MongoDB and automatically sends reminder emails using Nodemailer when the scheduled time arrives.
+A modern reminder management interface redesigned as a **UI/UX portfolio project**. Remindler demonstrates thoughtful product design — from design tokens and component architecture to accessibility, responsive layouts, and micro-interactions.
+
+> **Live demo:** Open `frontend/index.html` in your browser. No backend required — runs in demo mode with mock data.
+
+---
+
+## Project Overview
+
+Remindler started as a full-stack reminder app (Node.js + MongoDB + email). It was transformed into a **frontend-focused UI/UX showcase** that highlights:
+
+- Visual design and brand identity
+- Component-based architecture with CSS design tokens
+- User experience patterns (empty states, loading, validation, toasts)
+- Accessibility and responsive design
+- Light/dark theme support
+
+The original backend remains available in `/backend` for full-stack integration when needed.
+
+---
 
 ## Features
 
-* Create reminders with:
+### Dashboard
+- At-a-glance stats (total, upcoming, completed)
+- Filter tabs with live counts (All, Upcoming, Due now, Sent)
+- Real-time search across reminders
+- Relative time labels ("in 2h", "3d ago")
 
-  * Email address
-  * Reminder message
-  * Scheduled date and time
-* Store reminders in MongoDB
-* View all scheduled reminders
-* Automatic email delivery using Gmail
-* Background scheduler using node-cron
-* Environment variable support for security
-* RESTful API endpoints
+### Create Reminder Flow
+- Modal dialog with inline validation
+- Clear error messages per field
+- Toast confirmation on success
+
+### Design System Panel
+- Documented typography, color palette, UX patterns
+- Accessibility and responsive design notes
+- Demo mode explanation
+
+### UX Details
+- Skeleton loading states
+- Contextual empty states with CTAs
+- Smooth enter animations
+- Dark mode with system preference detection
+- Mobile slide-out navigation
+- Reduced motion support
 
 ---
 
 ## Tech Stack
 
-### Backend
-
-* Node.js
-* Express.js
-* MongoDB
-* Mongoose
-* Nodemailer
-* Node-Cron
-* dotenv
-* CORS
+| Layer | Technology |
+|-------|-----------|
+| Markup | Semantic HTML5 |
+| Styling | CSS custom properties (design tokens) |
+| Script | Vanilla JavaScript (no framework) |
+| Fonts | [Fraunces](https://fonts.google.com/specimen/Fraunces) + [DM Sans](https://fonts.google.com/specimen/DM+Sans) |
+| Backend (optional) | Node.js, Express, MongoDB, Nodemailer |
 
 ---
 
 ## Project Structure
 
-```bash
-REMINDLER/
-│
-├── backend/
-│   ├── server.js
-│   ├── .env
-│   ├── package.json
-│   └── package-lock.json
-│
+```
+Remindler/
 ├── frontend/
-│   ├── index.html
-│   ├── bg.jpg
-│   ├── package.json
-│   └── package-lock.json
-│
+│   ├── index.html          # Main app shell
+│   ├── css/
+│   │   ├── tokens.css      # Design tokens (colors, spacing, typography)
+│   │   ├── components.css  # Reusable UI components
+│   │   └── layout.css      # Page layout & responsive rules
+│   └── js/
+│       ├── mock-data.js    # Sample reminders for demo mode
+│       └── app.js          # App logic, rendering, interactions
+├── backend/                # Optional full-stack API
+│   └── server.js
 └── README.md
 ```
 
 ---
 
-## Installation
+## Getting Started
 
-### 1. Clone Repository
+### Quick Demo (UI/UX mode)
 
-```bash
-git clone https://github.com/yourusername/reminder-app.git
-cd reminder-app
+1. Clone the repo
+2. Open `frontend/index.html` in any modern browser
+3. Explore the dashboard, create reminders, toggle dark mode, and view the Design System panel
+
+No install, no server, no database needed.
+
+### Connect to Live API
+
+In `frontend/js/app.js`, set:
+
+```js
+const CONFIG = {
+  useMockData: false,
+  apiBase: "http://localhost:5000",
+};
 ```
 
-### 2. Install Dependencies
+Then start the backend:
 
 ```bash
+cd backend
 npm install
-```
-
-### 3. Create Environment Variables
-
-Create a `.env` file in the root directory.
-
-```env
-MONGO_URI=your_mongodb_connection_string
-
-EMAIL_USER=your_email@gmail.com
-EMAIL_PASS=your_gmail_app_password
-
-PORT=5000
-```
-
----
-
-## Gmail Setup
-
-Since Gmail blocks normal password authentication, generate an App Password:
-
-1. Enable Two-Factor Authentication.
-2. Open Google Account Security Settings.
-3. Generate an App Password.
-4. Use the generated password as `EMAIL_PASS`.
-
----
-
-## Running the Application
-
-```bash
+# Create .env with MONGO_URI, EMAIL_USER, EMAIL_PASS, PORT
 npm start
 ```
 
-or
-
-```bash
-node server.js
-```
-
-Server starts on:
-
-```bash
-http://localhost:5000
-```
-
 ---
 
-## API Endpoints
+## Design Decisions
 
-### Add Reminder
+### Color
+Rose/coral brand tones convey warmth and urgency without feeling alarming. Semantic status colors (upcoming, due, sent) make reminder states scannable at a glance.
 
-**POST**
+### Typography
+Fraunces (display) + DM Sans (body) create a distinctive, readable pairing — avoiding overused defaults like Inter or Roboto.
 
-```http
-/api/add-reminder
-```
+### Layout
+A sidebar + main content pattern scales from desktop to mobile. On small screens, the sidebar becomes a drawer to preserve content focus.
 
-Request Body:
-
-```json
-{
-  "email": "user@example.com",
-  "message": "Attend meeting at 5 PM",
-  "sendAt": "2026-07-15T17:00:00Z"
-}
-```
-
-Response:
-
-```json
-{
-  "success": true
-}
-```
-
----
-
-### Get All Reminders
-
-**GET**
-
-```http
-/api/reminders
-```
-
-Response:
-
-```json
-[
-  {
-    "_id": "...",
-    "email": "user@example.com",
-    "message": "Attend meeting",
-    "sendAt": "2026-07-15T17:00:00Z",
-    "sent": false
-  }
-]
-```
-
----
-
-## How It Works
-
-1. User submits a reminder.
-2. Reminder is stored in MongoDB.
-3. Node-Cron runs every minute.
-4. The scheduler checks for reminders whose:
-
-   * `sent = false`
-   * `sendAt <= current time`
-5. Nodemailer sends the email.
-6. Reminder status changes to `sent = true`.
-7. Duplicate emails are prevented.
-
----
-
-## Sample Workflow
-
-```text
-User Creates Reminder
-        ↓
-MongoDB Stores Reminder
-        ↓
-Cron Job Runs Every Minute
-        ↓
-Reminder Time Reached
-        ↓
-Email Sent via Nodemailer
-        ↓
-Reminder Marked as Sent
-```
+### Accessibility
+- Semantic landmarks and ARIA on tabs, modals, and live regions
+- Keyboard support (Escape closes modal)
+- `prefers-reduced-motion` respected
+- Sufficient contrast in both themes
 
 ---
 
 ## Skills Demonstrated
 
-* Backend Development
-* REST API Design
-* MongoDB Database Operations
-* Email Automation
-* Task Scheduling
-* Environment Variable Management
-* Asynchronous Programming
-* Error Handling
-
----
-
-## Future Enhancements
-
-* User Authentication (JWT)
-* Edit/Delete Reminders
-* Recurring Reminders
-* SMS Notifications
-* WhatsApp Notifications
-* Dashboard UI
-* Reminder Categories
-* Push Notifications
+- UI Design & Visual Hierarchy
+- UX Research & Interaction Design
+- Design Systems & CSS Architecture
+- Responsive & Mobile-First Design
+- Accessibility (WCAG-aware patterns)
+- Frontend Development (HTML/CSS/JS)
+- Prototyping with Mock Data
 
 ---
 
 ## Author
 
-Renish Soundhra S
+**Renish Soundhra S**
 
-Built to automate personal reminder management using Node.js, Express, MongoDB, and Nodemailer.
+Built as a UI/UX portfolio piece — transforming a functional backend project into a polished, demo-ready product experience.

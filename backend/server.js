@@ -61,6 +61,22 @@ app.post('/add-reminder', async (req, res) => {
     }
 });
 
+// Delete a reminder by id (works for sent=false and sent=true)
+app.delete('/reminders/:id', async (req, res) => {
+    try {
+        const { id } = req.params;
+
+        const result = await Reminder.findByIdAndDelete(id);
+        if (!result) {
+            return res.status(404).json({ success: false, error: 'Reminder not found' });
+        }
+
+        return res.json({ success: true });
+    } catch (err) {
+        return res.status(500).json({ success: false, error: err.message });
+    }
+});
+
 // Get all reminders
 app.get('/reminders', async (req, res) => {
     try {
@@ -70,6 +86,7 @@ app.get('/reminders', async (req, res) => {
         res.status(500).json({ error: err.message });
     }
 });
+
 
 // ===== 5️⃣ Cron Job: Send Emails =====
 // Runs every minute

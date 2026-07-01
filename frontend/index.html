@@ -1,199 +1,189 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Reni's Remindler</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Remindler — A UI/UX case study for a modern reminder management app." />
+  <title>Remindler — UI/UX Case Study</title>
 
-<script src="https://kit.fontawesome.com/602ee72603.js" crossorigin="anonymous"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&display=swap" rel="stylesheet" />
 
-<style>
-body {
-    font-family: Arial, sans-serif;
-    background-image: url('bg.jpg');
-    /* background-color: #ffeaf3; */
-    margin: 0;
-    padding: 20px;
-}
-
-.container {
-    background-color: #fbbbea;
-    padding: 20px;
-    border-radius: 5px;
-    box-shadow: 0 0 10px rgba(0,0,0,0.1);
-    max-width: 500px;
-    margin: auto;
-}
-
-h1 {
-    color: transparent;
-    background-image: url('https://media4.giphy.com/media/v1.Y2lkPTc5MGI3NjExMDdjeXdva3k3MWNqajdlODF4a2RpaTZidjd1aXkybnBuaDZiM3NtaiZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/Ic4T5raO3zIC9O1P65/giphy.gif');
-    font-weight: 800;
-    font-size: 36px;
-    -webkit-background-clip: text;
-}
-
-input {
-    padding: 10px;
-    width: 90%;
-    margin-bottom: 10px;
-    border-radius: 50px;
-    border: none;
-    box-shadow: 0 0 5px #b35283;
-}
-
-button {
-    padding: 10px 15px;
-    background-color: #b35283;
-    border: none;
-    color: white;
-    border-radius: 50px;
-    box-shadow: 0 0 5px #b35283;
-    cursor: pointer;
-}
-
-button:hover {
-    background-color: #994770;
-}
-
-ul {
-    list-style-type: none;
-    padding: 0;
-}
-
-li {
-    margin: 8px 0;
-    padding: 10px;
-    border-radius: 50px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    color: #994770;
-}
-
-li.sent {
-    background-color: #d4edda;
-}
-
-li.unsent {
-    background-color: #fff3cd;
-}
-</style>
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/layout.css" />
 </head>
-
 <body>
+  <div class="app">
+    <div class="sidebar-overlay" id="sidebarOverlay" aria-hidden="true"></div>
 
-<div class="container">
-    <h1>Reni's Remindler</h1>
-
-    <input type="text" id="eventText" placeholder="Add a new event" />
-    <input type="datetime-local" id="eventDate" />
-    <button id="addBtn">Add Event</button>
-
-    <ul id="eventList">
-        <li>Loading...</li>
-    </ul>
-</div>
-
-<script>
-const eventText = document.getElementById("eventText");
-const eventDate = document.getElementById("eventDate");
-const addBtn = document.getElementById("addBtn");
-const ul = document.getElementById("eventList");
-
-// Request notification permission
-if ("Notification" in window) {
-    Notification.requestPermission();
-}
-
-// Load reminders from backend
-window.addEventListener("load", async () => {
-    const res = await fetch("http://localhost:5000/reminders");
-    const reminders = await res.json();
-    ul.innerHTML = "";
-
-    if (reminders.length === 0) {
-        ul.innerHTML = "<li>No events</li>";
-    }
-
-    reminders.forEach(addEventToUI);
-});
-
-// Add reminder
-addBtn.addEventListener("click", async () => {
-    const text = eventText.value.trim();
-    const dateTime = eventDate.value;
-
-    if (!text || !dateTime) {
-        alert("Please fill all fields!");
-        return;
-    }
-
-    const isoTime = new Date(dateTime).toISOString();
-
-    const res = await fetch("http://localhost:5000/add-reminder", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-            email: "renishsoundhra@gmail.com",
-            message: text,
-            sendAt: isoTime
-        })
-    });
-
-    const data = await res.json();
-
-    if (data.success) {
-        addEventToUI(data.reminder);
-        eventText.value = "";
-        eventDate.value = "";
-    } else {
-        alert("Failed to add reminder");
-    }
-});
-
-// Add reminder to UI
-function addEventToUI(reminder) {
-    if (ul.children.length === 1 && ul.children[0].textContent === "No events") {
-        ul.innerHTML = "";
-    }
-
-    const li = document.createElement("li");
-    li.className = reminder.sent ? "sent" : "unsent";
-    li.dataset.time = reminder.sendAt;
-
-    li.innerHTML = `
+    <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+      <div class="sidebar__brand">
+        <div class="sidebar__logo" aria-hidden="true">🔔</div>
         <div>
-            <strong>${reminder.message}</strong><br>
-            <small>${new Date(reminder.sendAt).toLocaleString()}</small>
+          <div class="sidebar__title">Remindler</div>
         </div>
-        <span>${reminder.sent ? "✅" : "⌛"}</span>
-    `;
+      </div>
 
-    ul.appendChild(li);
-}
+      <nav class="sidebar__nav" aria-label="App sections">
+        <button class="nav-item active" data-panel="dashboard" aria-current="page">
+          <span aria-hidden="true">📋</span> Dashboard
+        </button>
+      </nav>
 
-// Browser notification check
-setInterval(() => {
-    const now = new Date();
+      <div class="sidebar__footer">
+        <div class="theme-toggle">
+          <span>Dark mode</span>
+          <button
+            class="theme-toggle__switch"
+            id="themeToggle"
+            role="switch"
+            aria-checked="false"
+            aria-label="Switch to dark mode"
+          >
+            <span class="theme-toggle__knob"></span>
+          </button>
+        </div>
+      </div>
 
-    document.querySelectorAll("li.unsent").forEach(li => {
-        const sendTime = new Date(li.dataset.time);
+    </aside>
 
-        if (sendTime <= now) {
-            if (Notification.permission === "granted") {
-                new Notification("Reminder 🔔", {
-                    body: li.querySelector("strong").textContent
-                });
-            }
+    <div class="main">
+      <header class="header">
+        <div>
+          <button class="btn btn-ghost btn-icon mobile-menu-btn" id="mobileMenuBtn" aria-label="Open menu">
+            ☰
+          </button>
+          <h1 class="header__greeting" id="greeting">Good morning</h1>
+          <p class="header__date" id="todayDate"></p>
+        </div>
+        <div class="header__actions">
+          <button class="btn btn-primary" id="addReminderBtn">
+            <span aria-hidden="true">+</span> New reminder
+          </button>
+        </div>
+      </header>
 
-            li.classList.remove("unsent");
-            li.classList.add("sent");
-            li.querySelector("span").textContent = "✅";
-        }
-    });
-}, 30000);
-</script>
+      <main class="content">
+        <!-- Dashboard -->
+        <section class="dashboard-panel active" id="dashboardPanel" aria-label="Reminders dashboard">
+          <div class="stats-grid" aria-label="Reminder statistics">
+            <div class="stat-card">
+              <div class="stat-card__icon stat-card__icon--brand" aria-hidden="true">📊</div>
+              <span class="stat-card__label">Total reminders</span>
+              <span class="stat-card__value" id="statTotal">—</span>
+            </div>
+            <div class="stat-card">
+              <div class="stat-card__icon stat-card__icon--warning" aria-hidden="true">⏳</div>
+              <span class="stat-card__label">Upcoming</span>
+              <span class="stat-card__value" id="statUpcoming">—</span>
+            </div>
+            <div class="stat-card">
+              <div class="stat-card__icon stat-card__icon--success" aria-hidden="true">✓</div>
+              <span class="stat-card__label">Completed</span>
+              <span class="stat-card__value" id="statSent">—</span>
+            </div>
+          </div>
 
+          <div class="toolbar">
+            <div class="filter-tabs" role="tablist" aria-label="Filter reminders">
+              <button class="filter-tab active" data-filter="all" role="tab" aria-selected="true">
+                All <span class="filter-tab__count">0</span>
+              </button>
+              <button class="filter-tab" data-filter="upcoming" role="tab" aria-selected="false">
+                Upcoming <span class="filter-tab__count">0</span>
+              </button>
+              <button class="filter-tab" data-filter="overdue" role="tab" aria-selected="false">
+                Due now <span class="filter-tab__count">0</span>
+              </button>
+              <button class="filter-tab" data-filter="sent" role="tab" aria-selected="false">
+                Sent <span class="filter-tab__count">0</span>
+              </button>
+            </div>
+
+            <div class="toolbar__search">
+              <div class="search-input-wrap">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+                </svg>
+                <input
+                  type="search"
+                  class="search-input"
+                  id="searchInput"
+                  placeholder="Search reminders…"
+                  aria-label="Search reminders"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div class="reminder-list" id="reminderList" aria-live="polite" aria-label="Reminder list">
+            <!-- Rendered by JS -->
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Create reminder modal -->
+  <div class="modal-overlay" id="modalOverlay" aria-hidden="true" role="dialog" aria-labelledby="modalTitle" aria-modal="true">
+    <div class="modal">
+      <div class="modal__header">
+        <div>
+          <h2 class="modal__title" id="modalTitle">New reminder</h2>
+          <p class="modal__subtitle">Schedule a reminder and we'll notify you when it's time.</p>
+        </div>
+        <button class="btn btn-ghost btn-icon" id="closeModalBtn" aria-label="Close dialog">✕</button>
+      </div>
+
+      <form id="reminderForm" novalidate>
+        <div class="modal__body">
+          <div class="form-group">
+            <label class="form-label" for="reminderMessage">What do you need to remember?</label>
+            <textarea
+              class="form-textarea"
+              id="reminderMessage"
+              placeholder="e.g. Submit quarterly report"
+              required
+              aria-describedby="reminderMessage-error"
+            ></textarea>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="reminderDateTime">When?</label>
+            <input
+              type="datetime-local"
+              class="form-input"
+              id="reminderDateTime"
+              required
+              aria-describedby="reminderDateTime-error"
+            />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="reminderEmail">Email (optional)</label>
+            <input
+              type="email"
+              class="form-input"
+              id="reminderEmail"
+              placeholder="you@example.com"
+              aria-describedby="reminderEmail-error"
+            />
+          </div>
+        </div>
+
+        <div class="modal__footer">
+          <button type="button" class="btn btn-secondary" id="cancelModalBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="submitReminderBtn">Create reminder</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="js/mock-data.js"></script>
+  <script src="js/app.js"></script>
 </body>
 </html>
